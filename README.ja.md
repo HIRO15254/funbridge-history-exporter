@@ -118,7 +118,7 @@ npm run check   # Biome によるフォーマットとLint
 1. `extension/manifest.json` と `package.json` の `version` を両方上げ（一致しているかはテストで確認します）、`main` にマージする。
 2. そのコミットにタグを付けて push する。例: `git tag v3.0.3 && git push origin v3.0.3`
 
-Release ワークフローがチェックとテストを実行し、zip を作り、zip とインストール手順を添えた GitHub リリースを公開します。タグがマニフェストのバージョンと一致しないときは止まります。
+Release ワークフローがチェックとテストを実行し、zip を作り、zip とインストール手順を添えた GitHub リリースを公開します。タグがマニフェストのバージョンと一致しないときは止まります。GitHub のリリース画面で作った場合など、リリースがすでにあるときは、そのリリースに zip を追加し、説明の先頭にインストール手順を入れます。失敗したあとで同じタグを公開し直すには、Actions タブから Release ワークフローを実行し、タグを入力します。
 
 `npm run package` を使うと、コミット済みの `extension/` フォルダから同じ zip を `dist/` に作れます。
 

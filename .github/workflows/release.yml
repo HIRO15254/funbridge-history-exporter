@@ -3,6 +3,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Publishes an existing tag again, for example after a failed run.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to publish, for example v3.0.2
+        required: true
 
 permissions:
   contents: write
@@ -10,8 +16,12 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22.19.0
@@ -21,14 +31,26 @@ jobs:
       - run: npm test
       - name: Build the zip
         id: package
-        run: echo "zip=$(node scripts/package.mjs "$GITHUB_REF_NAME")" >> "$GITHUB_OUTPUT"
+        run: echo "zip=$(node scripts/package.mjs "$TAG")" >> "$GITHUB_OUTPUT"
+      # A release made on GitHub's "Draft a new release" page creates the tag
+      # and the release together, so the release can already exist here. Then
+      # the zip is added to it and the install steps are put above its notes.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           ZIP: ${{ steps.package.outputs.zip }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$ZIP" \
-            --verify-tag \
-            --title "$GITHUB_REF_NAME" \
-            --notes "$(cat .github/release-notes.md)" \
-            --generate-notes
+          install="$(cat .github/release-notes.md)"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+            notes="$(gh release view "$TAG" --json body --jq .body)"
+            if ! grep -q '^## Install' <<< "$notes"; then
+              gh release edit "$TAG" --notes "$install"$'\n\n'"$notes"
+            fi
+          else
+            gh release create "$TAG" "$ZIP" \
+              --verify-tag \
+              --title "$TAG" \
+              --notes "$install" \
+              --generate-notes
+          fi
