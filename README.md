@@ -116,7 +116,7 @@ The tests use only anonymized response fixtures, so no Funbridge account is need
 1. Raise `version` in both `extension/manifest.json` and `package.json` (a test checks that they match), and merge the change into `main`.
 2. Tag that commit and push the tag, for example `git tag v3.0.3 && git push origin v3.0.3`.
 
-The Release workflow then runs the checks and tests, builds the zip, and publishes a GitHub release with the zip and install steps. It stops if the tag does not match the manifest version.
+The Release workflow then runs the checks and tests, builds the zip, and publishes a GitHub release with the zip and install steps. It stops if the tag does not match the manifest version. If the release already exists, for example because it was made on GitHub's release page, the workflow adds the zip to it and puts the install steps above its notes. To publish a tag again after a failed run, run the Release workflow from the Actions tab and enter the tag.
 
 `npm run package` builds the same zip locally, in `dist/`, from the committed `extension/` folder.
 
