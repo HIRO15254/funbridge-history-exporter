@@ -12,10 +12,16 @@ See [docs/pbn-format.md](docs/pbn-format.md) for the output tags.
 
 ## Installation
 
-1. Clone this repository.
-2. Open `chrome://extensions` in Chrome.
-3. Turn on "Developer mode".
-4. Click "Load unpacked" and select the `extension/` directory.
+The extension is not in the Chrome Web Store. Install it from a release:
+
+1. Download `funbridge-history-exporter-<version>.zip` from the [latest release](https://github.com/HIRO15254/funbridge-history-exporter/releases/latest) and unzip it.
+2. Put the `funbridge-history-exporter` folder somewhere it can stay. Chrome identifies an unpacked extension by its folder path: if the folder moves, Chrome treats it as a new extension, without your list of saved tournaments and with a new Google Drive redirect URI.
+3. Open `chrome://extensions` in Chrome and turn on "Developer mode".
+4. Click "Load unpacked" and select the `funbridge-history-exporter` folder.
+
+To update, unzip the new release and put its `funbridge-history-exporter` folder where the old one was, replacing it. Then click the reload button on the extension's card in `chrome://extensions`. Don't click "Remove": that deletes the list of saved tournaments and the settings.
+
+To run the latest code instead, clone this repository and load its `extension/` directory the same way.
 
 ## Usage
 
@@ -104,6 +110,15 @@ npm run check   # formatting and lint with Biome
 ```
 
 The tests use only anonymized response fixtures, so no Funbridge account is needed.
+
+### Releasing
+
+1. Raise `version` in both `extension/manifest.json` and `package.json` (a test checks that they match), and merge the change into `main`.
+2. Tag that commit and push the tag, for example `git tag v3.0.3 && git push origin v3.0.3`.
+
+The Release workflow then runs the checks and tests, builds the zip, and publishes a GitHub release with the zip and install steps. It stops if the tag does not match the manifest version.
+
+`npm run package` builds the same zip locally, in `dist/`, from the committed `extension/` folder.
 
 The English documents are the source of truth. When you change one, update the matching `.ja.md` translation too.
 

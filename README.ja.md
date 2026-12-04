@@ -14,10 +14,16 @@ Funbridge Web版の認証済みタブから、BP Circuit・Series・Dailyの履�
 
 ## インストール
 
-1. このリポジトリをクローンする。
-2. Chromeで `chrome://extensions` を開く。
-3. 「デベロッパー モード」を有効にする。
-4. 「パッケージ化されていない拡張機能を読み込む」で `extension/` ディレクトリを選ぶ。
+Chrome ウェブストアには公開していません。リリースからインストールします。
+
+1. [最新のリリース](https://github.com/HIRO15254/funbridge-history-exporter/releases/latest)から `funbridge-history-exporter-<バージョン>.zip` をダウンロードして展開する。
+2. `funbridge-history-exporter` フォルダを、今後動かさない場所に置く。Chrome はパッケージ化されていない拡張機能をフォルダの場所で見分けます。フォルダを動かすと別の拡張機能として扱われ、保存済みの大会の記録が引き継がれず、Google ドライブのリダイレクト URI も変わります。
+3. Chromeで `chrome://extensions` を開き、「デベロッパー モード」を有効にする。
+4. 「パッケージ化されていない拡張機能を読み込む」で `funbridge-history-exporter` フォルダを選ぶ。
+
+更新するときは、新しいリリースを展開し、その `funbridge-history-exporter` フォルダで古いフォルダを同じ場所に置き換えます。そのあと `chrome://extensions` で拡張機能のカードの再読み込みボタンを押します。「削除」は押さないでください。保存済みの大会の記録と設定が消えます。
+
+最新のコードを使う場合は、このリポジトリをクローンし、`extension/` ディレクトリを同じ手順で読み込みます。
 
 ## 使い方
 
@@ -106,6 +112,15 @@ npm run check   # Biome によるフォーマットとLint
 ```
 
 テストは匿名化したレスポンスのfixtureだけを使うため、Funbridgeアカウントは不要です。
+
+### リリース
+
+1. `extension/manifest.json` と `package.json` の `version` を両方上げ（一致しているかはテストで確認します）、`main` にマージする。
+2. そのコミットにタグを付けて push する。例: `git tag v3.0.3 && git push origin v3.0.3`
+
+Release ワークフローがチェックとテストを実行し、zip を作り、zip とインストール手順を添えた GitHub リリースを公開します。タグがマニフェストのバージョンと一致しないときは止まります。
+
+`npm run package` を使うと、コミット済みの `extension/` フォルダから同じ zip を `dist/` に作れます。
 
 英語版の文書が正です。変更するときは対応する `.ja.md` の和訳も更新してください。
 

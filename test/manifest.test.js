@@ -174,3 +174,11 @@ test("defines every message the code and pages use", () => {
 		}
 	}
 });
+
+test("keeps package.json at the manifest version, which releases are tagged with", () => {
+	const packageJson = JSON.parse(
+		fs.readFileSync(path.join(extensionDirectory, "..", "package.json"), "utf8")
+	);
+	assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+	assert.equal(packageJson.version, manifest.version);
+});
