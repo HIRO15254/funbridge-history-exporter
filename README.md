@@ -5,7 +5,7 @@ English | [日本語](README.ja.md)
 A Chrome extension (Manifest V3) that fetches your BP Circuit, Series, and Daily history from an authenticated Funbridge Web tab and saves it locally as **PBN 2.1** files.
 
 - Records the deal, auction, actual card play, contract, tricks taken, your board result, and the distribution of all contracts.
-- Has no server. Data is sent nowhere except Funbridge, your browser's download folder and, if you turn it on, your Google Drive.
+- Has no server. Data is sent nowhere except Funbridge, your browser's download folder and, if enabled, your Google Drive and Opal.
 - Your Funbridge sign-in is held only in Chrome's memory (`chrome.storage.session`, never on disk) and is forgotten when Chrome closes. It is never written to `chrome.storage.local`, output files, or the console.
 
 See [docs/pbn-format.md](docs/pbn-format.md) for the output tags.
@@ -40,6 +40,7 @@ Funbridge allows one signed-in web session at a time. If the sign-in expires or 
 The gear in the popup opens the settings page:
 
 - **Also save to Google Drive** (see below).
+- **Also send to Opal** (see below).
 - **Saved tournaments**: how many are recorded, and **Forget saved tournaments** to save your whole history again next time.
 - **Advanced → Your Funbridge ID**: detected automatically from the results; enter it only if detection fails (the progress page also asks for it if needed).
 
@@ -54,6 +55,12 @@ Turn on "Also save to Google Drive" in the settings to upload every file to a `f
 After the first approval, later exports sign in to Google without a window. The Google access token is kept in memory only.
 
 You never need to enter or store a password, cookie, or Authorization header.
+
+### Sending to Opal
+
+Create an API token in [Opal](https://opal.hiro15254.com) under **Settings → API tokens**, then turn on **Also send to Opal** and paste the token into the extension's settings. Chrome stores the token locally; it is not included in exported files.
+
+Each PBN file is sent to Opal as well as downloaded. Finished tournaments already sent to Opal are skipped; tournaments previously saved only to other destinations are sent. To send the entire history again, use **Forget saved tournaments**. Failed imports are tried again on the next export. An invalid or revoked token stops the export until you check or recreate it.
 
 ## Output
 
@@ -99,7 +106,7 @@ The Funbridge API is private and may change without notice. If fetching fails, o
 | `storage` | Remember saved tournament IDs and settings (on disk), and the sign-in and progress in memory only |
 | `notifications` | Tell you when an export finishes, fails, or needs a Funbridge reload |
 | `identity` | Sign in to Google for the optional Drive upload |
-| host permissions | Limited to `*.funbridge.com`, `*.funbridge.net`, and `www.googleapis.com` (Drive upload) |
+| host permissions | Limited to `*.funbridge.com`, `*.funbridge.net`, `www.googleapis.com` (Drive upload), and `opal.hiro15254.com` (Opal import) |
 
 ## Development
 

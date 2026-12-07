@@ -6,7 +6,7 @@
 		"message": "Funbridge Exporter"
 	},
 	"extDescription": {
-		"message": "Funbridge の大会履歴を PBN ファイルとしてダウンロードフォルダ（任意で Google ドライブ）に保存します。"
+		"message": "Funbridge の大会履歴を PBN ファイルとしてダウンロードフォルダに保存し、任意で Google ドライブと Opal にも送信します。"
 	},
 	"badgeTitleRunning": {
 		"message": "Funbridge エクスポート中：$1%"
@@ -58,6 +58,9 @@
 	},
 	"destinationDrive": {
 		"message": "Google ドライブ"
+	},
+	"destinationOpal": {
+		"message": "Opal"
 	},
 	"showProgress": {
 		"message": "進捗を表示"
@@ -263,6 +266,9 @@
 	"driveExisting": {
 		"message": "ドライブに既存"
 	},
+	"opalSent": {
+		"message": "Opal に送信済み"
+	},
 	"summarySaved": {
 		"message": "新規 $1"
 	},
@@ -298,6 +304,9 @@
 	},
 	"hintDriveSignIn": {
 		"message": "Google ドライブにサインインできませんでした。設定のクライアント ID を確認してください。"
+	},
+	"hintOpalToken": {
+		"message": "設定で Opal API トークンを確認するか、作り直してください。"
 	},
 	"hintNoAccountId": {
 		"message": "Funbridge ID を検出できませんでした。下に入力してください（設定の「詳細設定」でも変更できます）。"
@@ -337,6 +346,18 @@
 	},
 	"driveHelp": {
 		"message": "マイドライブの funbridge-export フォルダにもアップロードします。拡張機能が見られるのは自分で作ったファイルだけです。"
+	},
+	"opalToggle": {
+		"message": "Opal にも送信する"
+	},
+	"opalHelp": {
+		"message": "各 PBN ファイルを Opal に送信します。"
+	},
+	"opalTokenLabel": {
+		"message": "Opal API トークン"
+	},
+	"opalTokenHelp": {
+		"message": "Opal の設定 → API tokens でトークンを作成してください。Opal に送信済みの大会はスキップします。履歴全体を再送するには「保存済みの記録を消す」を使ってください。"
 	},
 	"clientIdLabel": {
 		"message": "Google OAuth クライアント ID"
@@ -411,6 +432,6 @@
 		"message": "プライバシー"
 	},
 	"privacyBody": {
-		"message": "Funbridge のサインインは Funbridge タブ自身の通信から読み取り、Chrome のメモリ上にだけ保持します（ディスクには書きません）。Chrome を閉じると消えます。Google のトークンもメモリ上だけです。ディスクに残るのはこの設定と保存済みの大会 ID だけです。データの送信先は Funbridge、ダウンロードフォルダ、（有効にした場合）Google ドライブだけです。"
+		"message": "Funbridge のサインインは Funbridge タブ自身の通信から読み取り、Chrome のメモリ上にだけ保持します（ディスクには書きません）。Chrome を閉じると消えます。Google のトークンもメモリ上だけです。Chrome は Opal トークンを含む設定と保存済みの大会 ID をディスクに保存します。データの送信先は Funbridge、ダウンロードフォルダ、（有効にした場合）Google ドライブと Opal だけです。"
 	}
 }

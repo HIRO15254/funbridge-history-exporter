@@ -13,6 +13,7 @@ import {
 	recordSaved,
 	saveLedger
 } from "./lib/ledger.js";
+import { createOpalClient } from "./lib/opal.js";
 import {
 	badgeFor,
 	fractionDone,
@@ -523,7 +524,10 @@ function driveOutcome(results) {
 	return results.some((result) => result === "updated") ? "updated" : "exists";
 }
 
-async function saveTournament(tournament, { destinations, drive, ledger }) {
+async function saveTournament(
+	tournament,
+	{ destinations, drive, ledger, opal }
+) {
 	const driveResults = [];
 	for (const file of tournament.files) {
 		const id = await chromeApi.downloads.download({
@@ -540,6 +544,9 @@ async function saveTournament(tournament, { destinations, drive, ledger }) {
 				})
 			);
 		}
+		if (opal) {
+			await opal.save(file.text);
+		}
 	}
 	// Recorded right away, so a run that stops later keeps this tournament.
 	if (tournament.complete) {
@@ -550,7 +557,10 @@ async function saveTournament(tournament, { destinations, drive, ledger }) {
 		});
 		await saveLedger(chromeApi.storage.local, ledger);
 	}
-	return { drive: drive ? driveOutcome(driveResults) : undefined };
+	return {
+		drive: drive ? driveOutcome(driveResults) : undefined,
+		opal: opal ? "sent" : undefined
+	};
 }
 
 // --- One export run ---
@@ -574,6 +584,9 @@ async function exportFrom(tabId, settings, destinations) {
 	session.exporting = true;
 	try {
 		const drive = await prepareDrive(settings, destinations);
+		const opal = destinations.includes("opal")
+			? createOpalClient({ token: settings.opalToken.trim() })
+			: undefined;
 		const ledger = await loadLedger(chromeApi.storage.local);
 		chromeApi.downloads.setUiOptions?.({ enabled: false }).catch(() => {});
 		await runExport({
@@ -584,7 +597,7 @@ async function exportFrom(tabId, settings, destinations) {
 			onEvent: apply,
 			post: createPoster(tabId),
 			saveTournament: (tournament) =>
-				saveTournament(tournament, { destinations, drive, ledger }),
+				saveTournament(tournament, { destinations, drive, ledger, opal }),
 			shouldStop: () => stopRequested,
 			templates: session.templates
 		});
@@ -619,6 +632,9 @@ async function startExport() {
 	showBadge();
 	await openProgress();
 	try {
+		if (settings.toOpal && !settings.opalToken.trim()) {
+			throw new ApiError(t("hintOpalToken"), { code: "OPAL_AUTH" });
+		}
 		runTabId = await signedInTab();
 		await exportFrom(runTabId, settings, run.destinations);
 	} catch (error) {

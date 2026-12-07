@@ -7,7 +7,7 @@
 Funbridge Web版の認証済みタブから、BP Circuit・Series・Dailyの履歴を取得し、**PBN 2.1**ファイルとしてローカルに保存するChrome拡張機能（Manifest V3）です。
 
 - 配札、宣言、実カードプレイ、契約、獲得トリック、本人のボード成績、全契約の分布を記録します。
-- サーバーを持ちません。データはFunbridge、ブラウザーのダウンロード先、（有効にした場合）Google Drive以外へ送信されません。
+- サーバーを持ちません。データはFunbridge、ブラウザーのダウンロード先、（有効にした場合）Google DriveとOpal以外へ送信されません。
 - Funbridgeのサインインは Chrome のメモリー上（`chrome.storage.session`、ディスクには書かない）だけに保持し、Chromeを閉じると消えます。`chrome.storage.local`・出力ファイル・consoleへは書き込みません。
 
 出力タグは [docs/pbn-format.ja.md](docs/pbn-format.ja.md) を参照してください。
@@ -42,6 +42,7 @@ Funbridge は Web のサインインを同時に1つしか認めません。エ�
 ポップアップの歯車から設定ページを開けます。
 
 - **Google ドライブにも保存する**（下記）。
+- **Opal にも送信する**（下記）。
 - **保存済みの大会**: 記録している件数と、次回に履歴全体を保存し直すための **保存済みの記録を消す**。
 - **詳細設定 → Funbridge ID**: 結果から自動で検出します。検出できない場合だけ入力してください（必要なときは進捗ページでも入力を求めます）。
 
@@ -56,6 +57,12 @@ Funbridge は Web のサインインを同時に1つしか認めません。エ�
 最初に許可したあとは、次回以降のエクスポートでGoogleのウィンドウを出さずにサインインします。Googleのアクセストークンはメモリー上だけに保持します。
 
 パスワード、Cookie、Authorizationヘッダーを入力・保存する必要はありません。
+
+### Opalへの送信
+
+[Opal](https://opal.hiro15254.com) の **Settings → API tokens** でAPIトークンを作成し、拡張機能の設定で **Opal にも送信する** をオンにしてトークンを貼り付けます。トークンはChromeにローカル保存され、出力ファイルには含まれません。
+
+各PBNファイルはダウンロードに加えてOpalにも送信されます。Opalに送信済みの終了した大会はスキップされますが、他の保存先にのみ保存済みの大会は送信されます。履歴全体を再送するには **保存済みの記録を消す** を使ってください。インポートに失敗した大会は次回再試行します。無効または失効したトークンの場合はエクスポートを停止するため、トークンを確認するか作り直してください。
 
 ## 出力
 
@@ -101,7 +108,7 @@ FunbridgeのAPIは非公開であり、予告なく変わり得ます。取得�
 | `storage` | 保存済み大会IDと設定の記憶（ディスク）、サインインと進捗の保持（メモリー上のみ） |
 | `notifications` | 完了・失敗・Funbridge再読み込みが必要なときの通知 |
 | `identity` | Driveアップロード用のGoogleサインイン |
-| host permissions | `*.funbridge.com`、`*.funbridge.net`、`www.googleapis.com`（Driveアップロード）に限定 |
+| host permissions | `*.funbridge.com`、`*.funbridge.net`、`www.googleapis.com`（Driveアップロード）、`opal.hiro15254.com`（Opalインポート）に限定 |
 
 ## 開発
 

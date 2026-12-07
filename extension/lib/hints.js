@@ -7,6 +7,7 @@ const hintKeys = {
 	NO_HISTORY: "hintNoHistory",
 	NO_SIGN_IN: "hintNoSignIn",
 	NO_TAB: "hintNoTab",
+	OPAL_AUTH: "hintOpalToken",
 	SAVE_FAILED: "hintSaveFailed",
 	TAB_UNAVAILABLE: "hintTabUnavailable"
 };
