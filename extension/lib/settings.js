@@ -1,6 +1,5 @@
-// User settings and the previous run's counts, in chrome.storage.local. The
-// Google client ID is not a secret, and the Funbridge ID is the public player
-// number shown in the app. No sign-in data is ever stored here.
+// User settings (including the Opal token) and previous run counts are kept
+// in chrome.storage.local. Funbridge and Google sign-in data are never stored.
 const settingsKey = "settings";
 const lastRunKey = "lastRun";
 
@@ -10,7 +9,9 @@ export const defaultSettings = Object.freeze({
 	// Learned from results during an export.
 	detectedAccountId: "",
 	driveClientId: "",
-	toDrive: false
+	opalToken: "",
+	toDrive: false,
+	toOpal: false
 });
 
 export async function loadSettings(storageArea) {
@@ -41,7 +42,12 @@ export async function saveLastRun(storageArea, summary) {
 }
 
 export function destinationsFor(settings) {
-	return settings.toDrive && settings.driveClientId
-		? ["downloads", "drive"]
-		: ["downloads"];
+	const destinations = ["downloads"];
+	if (settings.toDrive && settings.driveClientId) {
+		destinations.push("drive");
+	}
+	if (settings.toOpal) {
+		destinations.push("opal");
+	}
+	return destinations;
 }

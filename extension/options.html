@@ -51,6 +51,19 @@
 						<span id="drive-status" class="small" role="status"></span>
 					</div>
 				</div>
+
+				<div class="option">
+					<div>
+						<label class="option-title" for="to-opal" data-i18n="opalToggle">Also send to Opal</label>
+						<p class="muted small" data-i18n="opalHelp">Send each PBN file to Opal.</p>
+					</div>
+					<input id="to-opal" type="checkbox" class="switch">
+				</div>
+				<div id="opal-setup" class="subsection" hidden>
+					<label for="opal-token" data-i18n="opalTokenLabel">Opal API token</label>
+					<input id="opal-token" type="password" autocomplete="off" spellcheck="false">
+					<p class="muted small" data-i18n="opalTokenHelp">Create a token in Opal → Settings → API tokens. Tournaments already sent to Opal are skipped; use Forget saved tournaments to send the whole history again.</p>
+				</div>
 			</section>
 
 			<section class="card section">
@@ -75,7 +88,7 @@
 
 			<section class="privacy small muted">
 				<h2 data-i18n="privacyTitle">Privacy</h2>
-				<p data-i18n="privacyBody">Your Funbridge sign-in is read from the Funbridge tab's own requests and kept only in Chrome's memory, never on disk; it is forgotten when Chrome closes. The Google token stays in memory only. On disk, Chrome keeps just these settings and the IDs of tournaments already saved. Nothing is sent anywhere except Funbridge, your Downloads folder and, if you turn it on, your Google Drive.</p>
+				<p data-i18n="privacyBody">Your Funbridge sign-in is read from the Funbridge tab's own requests and kept only in Chrome's memory, never on disk; it is forgotten when Chrome closes. The Google token stays in memory only. Chrome stores your settings, including the Opal token, and saved tournament IDs on disk. Data goes only to Funbridge, your Downloads folder and, if enabled, Google Drive and Opal.</p>
 			</section>
 		</main>
 		<script type="module" src="options.js"></script>

@@ -44,6 +44,9 @@ async function load() {
 	const settings = await loadSettings(storage);
 	$("#to-drive").checked = settings.toDrive;
 	$("#drive-client-id").value = settings.driveClientId;
+	$("#to-opal").checked = settings.toOpal;
+	$("#opal-token").value = settings.opalToken;
+	$("#opal-setup").hidden = !settings.toOpal;
 	$("#account-id").value = settings.accountId;
 	$("#redirect-uri").textContent = chromeApi.identity.getRedirectURL();
 	$("#advanced").open = Boolean(settings.accountId);
@@ -61,6 +64,15 @@ $("#drive-client-id").addEventListener("input", renderDrive);
 $("#drive-client-id").addEventListener("change", () => {
 	$("#drive-status").textContent = "";
 	save({ driveClientId: $("#drive-client-id").value.trim() });
+});
+
+$("#to-opal").addEventListener("change", () => {
+	$("#opal-setup").hidden = !$("#to-opal").checked;
+	save({ toOpal: $("#to-opal").checked });
+});
+
+$("#opal-token").addEventListener("change", () => {
+	save({ opalToken: $("#opal-token").value.trim() });
 });
 
 $("#account-id").addEventListener("change", () => {

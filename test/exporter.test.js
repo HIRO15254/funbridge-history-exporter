@@ -139,6 +139,32 @@ test("reports an unreachable tournament as failed and keeps going", async () => 
 	assert.equal(events.at(-1).type, "done");
 });
 
+test("reports an Opal import failure without stopping the export", async () => {
+	const { events, result } = await exportWith(stubApi().post, {
+		saveTournament: async () => {
+			throw Object.assign(new Error("Opal: Invalid tournament"), {
+				code: "OPAL_FAILED"
+			});
+		}
+	});
+	assert.equal(result.failed, 1);
+	assert.equal(
+		events.find((event) => event.type === "tournament-failed").reason,
+		"Opal: Invalid tournament"
+	);
+	assert.equal(events.at(-1).type, "done");
+});
+
+test("reports an Opal success in the saved event", async () => {
+	const { events } = await exportWith(stubApi().post, {
+		saveTournament: async () => ({ opal: "sent" })
+	});
+	assert.equal(
+		events.find((event) => event.type === "tournament-saved").opal,
+		"sent"
+	);
+});
+
 test("stops when the player id cannot be resolved, and uses the last known one", async () => {
 	const { post } = stubApi();
 	await assert.rejects(

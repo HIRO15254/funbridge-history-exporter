@@ -6,7 +6,7 @@
 		"message": "Funbridge Exporter"
 	},
 	"extDescription": {
-		"message": "Saves your Funbridge tournament history as PBN files, in your Downloads folder and optionally Google Drive."
+		"message": "Saves your Funbridge tournament history as PBN files, in your Downloads folder and optionally Google Drive and Opal."
 	},
 	"badgeTitleRunning": {
 		"message": "Funbridge export: $1% done"
@@ -58,6 +58,9 @@
 	},
 	"destinationDrive": {
 		"message": "Google Drive"
+	},
+	"destinationOpal": {
+		"message": "Opal"
 	},
 	"showProgress": {
 		"message": "Show progress"
@@ -263,6 +266,9 @@
 	"driveExisting": {
 		"message": "already in Drive"
 	},
+	"opalSent": {
+		"message": "sent to Opal"
+	},
 	"summarySaved": {
 		"message": "$1 new"
 	},
@@ -298,6 +304,9 @@
 	},
 	"hintDriveSignIn": {
 		"message": "Could not sign in to Google Drive. Check the client ID in Settings."
+	},
+	"hintOpalToken": {
+		"message": "Check or recreate your Opal API token in Settings."
 	},
 	"hintNoAccountId": {
 		"message": "Your Funbridge ID could not be detected. Enter it below (it is also in Settings → Advanced)."
@@ -337,6 +346,18 @@
 	},
 	"driveHelp": {
 		"message": "Uploads each file to the funbridge-export folder in My Drive. The extension can see only the files it created."
+	},
+	"opalToggle": {
+		"message": "Also send to Opal"
+	},
+	"opalHelp": {
+		"message": "Send each PBN file to Opal."
+	},
+	"opalTokenLabel": {
+		"message": "Opal API token"
+	},
+	"opalTokenHelp": {
+		"message": "Create a token in Opal → Settings → API tokens. Tournaments already sent to Opal are skipped; use Forget saved tournaments to send the whole history again."
 	},
 	"clientIdLabel": {
 		"message": "Google OAuth client ID"
@@ -411,6 +432,6 @@
 		"message": "Privacy"
 	},
 	"privacyBody": {
-		"message": "Your Funbridge sign-in is read from the Funbridge tab's own requests and kept only in Chrome's memory, never on disk; it is forgotten when Chrome closes. The Google token stays in memory only. On disk, Chrome keeps just these settings and the IDs of tournaments already saved. Nothing is sent anywhere except Funbridge, your Downloads folder and, if you turn it on, your Google Drive."
+		"message": "Your Funbridge sign-in is read from the Funbridge tab's own requests and kept only in Chrome's memory, never on disk; it is forgotten when Chrome closes. The Google token stays in memory only. Chrome stores your settings, including the Opal token, and saved tournament IDs on disk. Data goes only to Funbridge, your Downloads folder and, if enabled, Google Drive and Opal."
 	}
 }

@@ -172,7 +172,8 @@ const handlers = {
 			at,
 			boards: event.boards,
 			drive: event.drive,
-			kind: "saved"
+			kind: "saved",
+			opal: event.opal
 		}),
 		processed: run.processed + 1
 	}),

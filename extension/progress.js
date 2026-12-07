@@ -159,7 +159,7 @@ function failureActions(code) {
 	if (code === "NO_ACCOUNT_ID") {
 		return [accountIdForm()];
 	}
-	if (code === "DRIVE_SIGN_IN") {
+	if (code === "DRIVE_SIGN_IN" || code === "OPAL_AUTH") {
 		return [actionButton(t("openSettings"), openSettings)];
 	}
 	if (code === "AUTH_EXPIRED" || code === "NO_SIGN_IN") {
@@ -300,6 +300,9 @@ function savedDetail(entry) {
 		parts.push(t("driveUploaded"));
 	} else if (entry.drive === "exists") {
 		parts.push(t("driveExisting"));
+	}
+	if (entry.opal === "sent") {
+		parts.push(t("opalSent"));
 	}
 	return parts.join(" · ");
 }

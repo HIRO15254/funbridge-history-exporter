@@ -305,6 +305,7 @@ const fatalCodes = new Set([
 	"AUTH_EXPIRED",
 	"CANCELLED",
 	"NO_ACCOUNT_ID",
+	"OPAL_AUTH",
 	"SAVE_FAILED",
 	"TAB_UNAVAILABLE"
 ]);
@@ -476,7 +477,7 @@ async function saveOrStop(saveTournament, tournament) {
 	try {
 		return (await saveTournament(tournament)) ?? {};
 	} catch (error) {
-		if (isFatal(error)) {
+		if (isFatal(error) || error?.code === "OPAL_FAILED") {
 			throw error;
 		}
 		throw new ApiError(`Could not save the PBN file: ${messageOf(error)}`, {
@@ -503,6 +504,7 @@ async function exportEntry(entry, context) {
 	return {
 		boards: files.reduce((sum, file) => sum + file.boards, 0),
 		drive: saved.drive,
+		opal: saved.opal,
 		files: files.length
 	};
 }

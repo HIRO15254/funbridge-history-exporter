@@ -105,7 +105,13 @@ async function renderLastRun() {
 async function renderDestinations() {
 	const settings = await loadSettings(chromeApi.storage.local);
 	const names = destinationsFor(settings).map((destination) =>
-		t(destination === "drive" ? "destinationDrive" : "destinationDownloads")
+		t(
+			destination === "drive"
+				? "destinationDrive"
+				: destination === "opal"
+					? "destinationOpal"
+					: "destinationDownloads"
+		)
 	);
 	$("#destinations").textContent = t("savesTo", names.join(" + "));
 }

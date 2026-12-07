@@ -29,6 +29,7 @@ test("stays a Manifest V3 extension with the minimum permission set", () => {
 	assert.deepEqual(manifest.host_permissions, [
 		"https://*.funbridge.com/*",
 		"https://*.funbridge.net/*",
+		"https://opal.hiro15254.com/*",
 		"https://www.googleapis.com/*"
 	]);
 	assert.equal(manifest.options_ui.page, "options.html");
@@ -58,8 +59,8 @@ test("ships every file the manifest and the pages reference", () => {
 	}
 });
 
-test("keeps credentials off disk and out of the console", () => {
-	for (const file of ["lib/ledger.js", "lib/settings.js"]) {
+test("keeps Funbridge credentials off disk and out of the console", () => {
+	for (const file of ["lib/ledger.js"]) {
 		assert.equal(
 			/authorization|token|bearer/i.test(withoutComments(read(file))),
 			false,
@@ -83,6 +84,7 @@ test("keeps credentials off disk and out of the console", () => {
 		"lib/capture.js",
 		"lib/exporter.js",
 		"lib/drive.js",
+		"lib/opal.js",
 		"lib/protocol.js",
 		"popup.js",
 		"options.js",
