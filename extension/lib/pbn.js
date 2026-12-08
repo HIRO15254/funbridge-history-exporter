@@ -1,4 +1,4 @@
-import { tournamentIdOf } from "./protocol.js";
+import { isFinished, tournamentIdOf } from "./protocol.js";
 
 const seatKeys = { north: "N", east: "E", south: "S", west: "W" };
 const seatOrder = ["N", "E", "S", "W"];
@@ -433,6 +433,9 @@ function tournamentContext(family, capture, capturedAt) {
 				playedBoardCount < boardCount
 					? "IN_PROGRESS"
 					: "COMPLETED",
+			// Funbridge's own state, unlike FunbridgeCompletion, which also counts
+			// boards left unplayed. Opal re-reads a tournament until it is TRUE.
+			FunbridgeTournamentFinished: isFinished(archive) ? "TRUE" : "FALSE",
 			FunbridgeBoardCount: String(boardCount),
 			FunbridgePlayedBoardCount: String(playedBoardCount),
 			FunbridgeTournamentScore:

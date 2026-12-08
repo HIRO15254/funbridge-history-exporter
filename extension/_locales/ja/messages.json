@@ -47,6 +47,9 @@
 	"exportNew": {
 		"message": "新しい大会をエクスポート"
 	},
+	"exportOpalOnly": {
+		"message": "Opal にない大会だけ送信（ダウンロードなし）"
+	},
 	"exportAgain": {
 		"message": "もう一度エクスポート"
 	},

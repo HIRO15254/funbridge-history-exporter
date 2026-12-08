@@ -62,6 +62,8 @@ Create an API token in [Opal](https://opal.hiro15254.com) under **Settings → A
 
 Each PBN file is sent to Opal as well as downloaded. Finished tournaments already sent to Opal are skipped; tournaments previously saved only to other destinations are sent. To send the entire history again, use **Forget saved tournaments**. Failed imports are tried again on the next export. An invalid or revoked token stops the export until you check or recreate it.
 
+To fill Opal without downloading anything, click **Send only what Opal lacks (no download)** in the popup (shown once a token is set). It asks Opal which tournaments it already has, and sends only the rest; nothing goes to Downloads or Google Drive. A tournament Opal has from before it was finished is sent again.
+
 ## Output
 
 One PBN file per tournament is saved to Chrome's download folder.

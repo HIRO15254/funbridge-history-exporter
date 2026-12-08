@@ -15,7 +15,12 @@ export function isActive(run) {
 	return activeStatuses.has(run?.status);
 }
 
-export function newRun({ id, startedAt, destinations = ["downloads"] }) {
+export function newRun({
+	id,
+	startedAt,
+	destinations = ["downloads"],
+	mode = "all"
+}) {
 	return {
 		counts: {
 			already: 0,
@@ -28,6 +33,7 @@ export function newRun({ id, startedAt, destinations = ["downloads"] }) {
 		},
 		current: undefined,
 		destinations,
+		mode,
 		error: undefined,
 		families: Object.fromEntries(
 			FAMILIES.map((family) => [

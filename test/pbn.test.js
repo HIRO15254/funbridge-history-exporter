@@ -119,6 +119,7 @@ test("folds the history-index row into the tournament tags", () => {
 	assert.equal(value.FunbridgePlayerId, "123456");
 	assert.equal(value.FunbridgePlayedAt, "2026-09-15T12:00:00.000Z");
 	assert.equal(value.FunbridgeCompletion, "COMPLETED");
+	assert.equal(value.FunbridgeTournamentFinished, "TRUE");
 	assert.equal(value.FunbridgeBoardCount, "1");
 	assert.equal(value.FunbridgePlayedBoardCount, "1");
 	assert.equal(value.FunbridgeTournamentScore, "60");
@@ -127,6 +128,31 @@ test("folds the history-index row into the tournament tags", () => {
 	assert.equal(value.FunbridgeRegisteredPlayerCount, "2");
 	assert.equal(value.FunbridgeRegion, "Daily fixture");
 	assert.equal(value.FunbridgeCaptureMode, "NETWORK_RESPONSE");
+});
+
+test("tells a finished tournament with unplayed boards from a running one", () => {
+	const finishedText = (archive, countDeal) =>
+		tags(
+			buildTournamentPbn(
+				"DAILY",
+				{
+					...capture,
+					archive: { ...capture.archive, ...archive },
+					seed: {
+						...capture.seed,
+						tournament: { ...capture.seed.tournament, countDeal }
+					}
+				},
+				capturedAt,
+				"test 0.0.0"
+			).text
+		);
+	// Left after one of twenty boards: Funbridge still finished it.
+	const abandoned = finishedText({}, 20);
+	assert.equal(abandoned.FunbridgeCompletion, "IN_PROGRESS");
+	assert.equal(abandoned.FunbridgeTournamentFinished, "TRUE");
+	const running = finishedText({ finished: false }, 1);
+	assert.equal(running.FunbridgeTournamentFinished, "FALSE");
 });
 
 test("records the board comparison and the full contract distribution", () => {

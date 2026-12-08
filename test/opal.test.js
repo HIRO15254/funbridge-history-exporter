@@ -63,3 +63,51 @@ test("network failure is not fatal", async () => {
 		return true;
 	});
 });
+
+test("lists the finished tournaments Opal has, a BIC part as its event", async () => {
+	const client = createOpalClient({
+		token: "secret",
+		fetchImpl: async (url, options) => {
+			assert.equal(url, "https://opal.hiro15254.com/api/import");
+			assert.equal(options.method, "GET");
+			assert.equal(options.headers.Authorization, "Bearer secret");
+			return new Response(
+				JSON.stringify({
+					tournaments: [
+						{
+							family: "DAILY",
+							sourceId: "1",
+							parentSourceId: null,
+							completed: true
+						},
+						{
+							family: "SERIES",
+							sourceId: "2",
+							parentSourceId: null,
+							completed: false
+						},
+						{
+							family: "BP_CIRCUIT",
+							sourceId: "31",
+							parentSourceId: "30",
+							completed: true
+						}
+					]
+				}),
+				{ status: 200 }
+			);
+		}
+	});
+	assert.deepEqual(
+		[...(await client.savedKeys())],
+		["DAILY:1", "BP_CIRCUIT:30"]
+	);
+});
+
+test("an Opal without the list stops the Opal-only export", async () => {
+	const client = createOpalClient({
+		token: "token",
+		fetchImpl: async () => new Response("{}", { status: 404 })
+	});
+	await assert.rejects(client.savedKeys(), /HTTP 404/);
+});

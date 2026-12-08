@@ -286,6 +286,16 @@ export function tournamentIdOf(row) {
 	return undefined;
 }
 
+// Whether Funbridge has finished the tournament of a history row. One still
+// running can gain boards and results, so it is exported again later.
+export function isFinished(row) {
+	return (
+		row?.finished !== false &&
+		row?.inProgress !== true &&
+		row?.liveTournament !== true
+	);
+}
+
 export function archivePage(payload) {
 	const candidates = [];
 	visitObjects(payload, (parent) => {
