@@ -6,6 +6,7 @@ import {
 	dealSummary,
 	ENDPOINTS,
 	findPlayerId,
+	isFinished,
 	knockoutMatch,
 	knockoutMatches,
 	resultDealTournament,
@@ -319,16 +320,6 @@ const messageOf = (error) =>
 
 export function ledgerKey(family, row) {
 	return `${family}:${sourceTournamentId(row)}`;
-}
-
-// A tournament still running can gain boards and results, so only a finished
-// one is remembered as exported and skipped on the next run.
-export function isFinished(row) {
-	return (
-		row?.finished !== false &&
-		row?.inProgress !== true &&
-		row?.liveTournament !== true
-	);
 }
 
 function playedAtOf(row) {

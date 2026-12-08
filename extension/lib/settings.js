@@ -41,7 +41,11 @@ export async function saveLastRun(storageArea, summary) {
 	await storageArea.set({ [lastRunKey]: summary });
 }
 
-export function destinationsFor(settings) {
+// "opal" mode sends to Opal only: nothing is downloaded or uploaded to Drive.
+export function destinationsFor(settings, mode = "all") {
+	if (mode === "opal") {
+		return ["opal"];
+	}
 	const destinations = ["downloads"];
 	if (settings.toDrive && settings.driveClientId) {
 		destinations.push("drive");

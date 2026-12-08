@@ -70,7 +70,8 @@ PBNの標準タグに収まらない情報は `Funbridge` 接頭辞の補助タ�
 | `FunbridgeTournamentFamily` | `BP_CIRCUIT` / `SERIES` / `DAILY` |
 | `FunbridgePlayerId` | 本人のFunbridge数字ID |
 | `FunbridgePlayedAt` | プレイ日時のISO 8601（`Date`タグが失う時刻を保持する） |
-| `FunbridgeCompletion` | `COMPLETED` / `IN_PROGRESS` |
+| `FunbridgeCompletion` | `COMPLETED` / `IN_PROGRESS`（未プレイのボードが残っていても `IN_PROGRESS`） |
+| `FunbridgeTournamentFinished` | Funbridgeで大会が終了していれば `TRUE`、開催中なら `FALSE`。未プレイのボードは関係しない |
 | `FunbridgeBoardCount` | Funbridgeが申告する大会のボード数 |
 | `FunbridgePlayedBoardCount` | 実際に取得できたプレイ済みボード数 |
 | `FunbridgeTournamentScore` | 本人の大会スコア |

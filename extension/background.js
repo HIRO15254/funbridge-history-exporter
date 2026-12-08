@@ -530,13 +530,15 @@ async function saveTournament(
 ) {
 	const driveResults = [];
 	for (const file of tournament.files) {
-		const id = await chromeApi.downloads.download({
-			conflictAction: "overwrite",
-			filename: file.path,
-			saveAs: false,
-			url: pbnDataUrl(file.text)
-		});
-		apply({ id, type: "last-download" });
+		if (destinations.includes("downloads")) {
+			const id = await chromeApi.downloads.download({
+				conflictAction: "overwrite",
+				filename: file.path,
+				saveAs: false,
+				url: pbnDataUrl(file.text)
+			});
+			apply({ id, type: "last-download" });
+		}
 		if (drive) {
 			driveResults.push(
 				await drive.save(file.path, file.text, {
@@ -579,7 +581,7 @@ async function prepareDrive(settings, destinations) {
 	return drive;
 }
 
-async function exportFrom(tabId, settings, destinations) {
+async function exportFrom(tabId, settings, { destinations, mode }) {
 	const session = sessions.sessions.get(tabId);
 	session.exporting = true;
 	try {
@@ -588,12 +590,17 @@ async function exportFrom(tabId, settings, destinations) {
 			? createOpalClient({ token: settings.opalToken.trim() })
 			: undefined;
 		const ledger = await loadLedger(chromeApi.storage.local);
-		chromeApi.downloads.setUiOptions?.({ enabled: false }).catch(() => {});
+		// In "opal" mode Opal itself says what it has, not this browser's ledger.
+		const inOpal = mode === "opal" ? await opal.savedKeys() : undefined;
+		if (destinations.includes("downloads")) {
+			chromeApi.downloads.setUiOptions?.({ enabled: false }).catch(() => {});
+		}
 		await runExport({
 			accountId: settings.accountId,
 			generator: generatorLabel(),
-			isAlreadyExported: isSavedTo(ledger, destinations),
-			knownAccountId: settings.detectedAccountId,
+			isAlreadyExported: inOpal
+				? (key) => inOpal.has(key)
+				: isSavedTo(ledger, destinations),
 			onEvent: apply,
 			post: createPoster(tabId),
 			saveTournament: (tournament) =>
@@ -609,7 +616,7 @@ async function exportFrom(tabId, settings, destinations) {
 // Set from the click until the run exists, so a double click starts one run.
 let starting = false;
 
-async function startExport() {
+async function startExport(mode) {
 	if (starting || isActive(run)) {
 		await openProgress();
 		return;
@@ -619,8 +626,9 @@ async function startExport() {
 	try {
 		settings = await loadSettings(chromeApi.storage.local);
 		run = newRun({
-			destinations: destinationsFor(settings),
+			destinations: destinationsFor(settings, mode),
 			id: crypto.randomUUID(),
+			mode,
 			startedAt: Date.now()
 		});
 		stopRequested = false;
@@ -632,11 +640,11 @@ async function startExport() {
 	showBadge();
 	await openProgress();
 	try {
-		if (settings.toOpal && !settings.opalToken.trim()) {
+		if (run.destinations.includes("opal") && !settings.opalToken.trim()) {
 			throw new ApiError(t("hintOpalToken"), { code: "OPAL_AUTH" });
 		}
 		runTabId = await signedInTab();
-		await exportFrom(runTabId, settings, run.destinations);
+		await exportFrom(runTabId, settings, run);
 	} catch (error) {
 		if (error?.code === "CANCELLED") {
 			apply({ type: "cancelled" });
@@ -673,8 +681,8 @@ const actions = {
 		await driveToken(settings.driveClientId, true);
 		return {};
 	},
-	export: () => {
-		startExport().catch(() => {});
+	export: (message) => {
+		startExport(message.mode === "opal" ? "opal" : "all").catch(() => {});
 		return {};
 	},
 	"open-downloads": async () => {

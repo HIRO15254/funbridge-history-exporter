@@ -50,6 +50,7 @@ function renderConnection() {
 	button.textContent = action.label;
 	button.dataset.action = action.type;
 	button.disabled = false;
+	$("#opal-only").disabled = action.type !== "export";
 }
 
 function renderRunning() {
@@ -113,6 +114,8 @@ async function renderDestinations() {
 					: "destinationDownloads"
 		)
 	);
+	// Shown only once Opal can be reached: it needs the token.
+	$("#opal-only").hidden = !settings.opalToken.trim();
 	$("#destinations").textContent = t("savesTo", names.join(" + "));
 }
 
@@ -132,16 +135,23 @@ async function refreshConnection() {
 	render();
 }
 
-$("#main-action").addEventListener("click", async (event) => {
-	const button = event.currentTarget;
+async function startFrom(button, extra) {
 	button.disabled = true;
 	try {
-		await send(button.dataset.action);
+		await send(button.dataset.action ?? "export", extra);
 		window.close();
 	} catch (error) {
 		$("#connection-detail").textContent = error.message;
 		button.disabled = false;
 	}
+}
+
+$("#main-action").addEventListener("click", (event) => {
+	startFrom(event.currentTarget);
+});
+// Nothing is downloaded: only the tournaments Opal does not have are sent.
+$("#opal-only").addEventListener("click", (event) => {
+	startFrom(event.currentTarget, { mode: "opal" });
 });
 $("#settings").addEventListener("click", () => {
 	chromeApi.runtime.openOptionsPage();

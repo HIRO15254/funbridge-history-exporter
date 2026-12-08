@@ -234,11 +234,15 @@ function renderActions(run) {
 	const again = $("#again");
 	again.hidden = active;
 	const action = exportAction(view.connection);
-	again.textContent =
-		action.type === "export" && view.connection?.state === "ready"
-			? t("exportAgain")
-			: action.label;
+	const ready = action.type === "export" && view.connection?.state === "ready";
+	const opalOnly = run.mode === "opal";
+	again.textContent = ready
+		? t(opalOnly ? "exportOpalOnly" : "exportAgain")
+		: action.label;
 	again.dataset.action = action.type;
+	// The same kind of run again.
+	again.dataset.mode = opalOnly ? "opal" : "all";
+	$("#open-downloads").hidden = !run.destinations.includes("downloads");
 	const driveLink = $("#open-drive");
 	driveLink.hidden = !run.driveFolderId;
 	if (run.driveFolderId) {
@@ -397,6 +401,8 @@ async function renderEmpty() {
 	again.hidden = false;
 	again.textContent = action.label;
 	again.dataset.action = action.type;
+	again.dataset.mode = "all";
+	$("#open-downloads").hidden = false;
 }
 
 function render() {
@@ -430,7 +436,8 @@ function setFilter(filter) {
 }
 
 $("#again").addEventListener("click", (event) => {
-	send(event.currentTarget.dataset.action).catch(() => {});
+	const { action, mode } = event.currentTarget.dataset;
+	send(action, { mode }).catch(() => {});
 });
 $("#cancel").addEventListener("click", () => {
 	$("#cancel").disabled = true;

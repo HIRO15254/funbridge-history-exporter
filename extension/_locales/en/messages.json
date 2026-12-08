@@ -47,6 +47,9 @@
 	"exportNew": {
 		"message": "Export new tournaments"
 	},
+	"exportOpalOnly": {
+		"message": "Send only what Opal lacks (no download)"
+	},
 	"exportAgain": {
 		"message": "Export again"
 	},
