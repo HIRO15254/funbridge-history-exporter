@@ -71,7 +71,7 @@ PBNの標準タグに収まらない情報は `Funbridge` 接頭辞の補助タ�
 | `FunbridgePlayerId` | 本人のFunbridge数字ID |
 | `FunbridgePlayedAt` | プレイ日時のISO 8601（`Date`タグが失う時刻を保持する） |
 | `FunbridgeCompletion` | `COMPLETED` / `IN_PROGRESS`（未プレイのボードが残っていても `IN_PROGRESS`） |
-| `FunbridgeTournamentFinished` | Funbridgeで大会が終了していれば `TRUE`、開催中なら `FALSE`。未プレイのボードは関係しない |
+| `FunbridgeTournamentFinished` | Funbridgeで大会が終了していれば `TRUE`、開催中なら `FALSE`。未プレイのボードは関係しない。BICイベントの大会では、イベント全体が終了してから `TRUE` になる |
 | `FunbridgeBoardCount` | Funbridgeが申告する大会のボード数 |
 | `FunbridgePlayedBoardCount` | 実際に取得できたプレイ済みボード数 |
 | `FunbridgeTournamentScore` | 本人の大会スコア |
@@ -86,7 +86,7 @@ PBNの標準タグに収まらない情報は `Funbridge` 接頭辞の補助タ�
 
 ファミリー固有のタグ:
 
-- BP Circuit: `FunbridgeLevel`、`FunbridgeKind`（`FEDERAL` / `BIC` / `KNOCKOUT`）、`FunbridgeCoefficient`、`FunbridgeMultiplier`、`FunbridgeAwarded`（獲得Bridge Points）、`FunbridgeParentEventId`、`FunbridgeKnockoutRounds`
+- BP Circuit: `FunbridgeLevel`、`FunbridgeKind`（`FEDERAL` / `BIC` / `KNOCKOUT`）、`FunbridgeCoefficient`、`FunbridgeMultiplier`、`FunbridgeAwarded`（獲得Bridge Points）、`FunbridgeParentEventId`、`FunbridgeStage`（`QUALIFIER`＝予選 / `FINAL`＝決勝。予選と決勝に分かれるBICイベントだけ。1つのステージに複数の大会があることもある）、`FunbridgeKnockoutRounds`
 - Series: `FunbridgeLevel`、`FunbridgePeriod`、`FunbridgePeriodStartAt`、`FunbridgePeriodEndAt`、`FunbridgeOutcome`、`FunbridgeLastPlayedAt`
 - Daily: `FunbridgeRegion`、`FunbridgeEndAt`
 

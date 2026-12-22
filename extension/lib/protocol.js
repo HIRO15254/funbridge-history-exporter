@@ -1,6 +1,7 @@
 export const API_MARKER = "/funbridge-server-ws/rest/";
 
 export const ENDPOINTS = Object.freeze({
+	bicSummary: "tournament/getBICTournamentSummary",
 	bpHistory: "bridgePoints/historic",
 	dealSummary: "result/getDealResultSummary",
 	dealGroups: "result/getResultForDeal",
@@ -315,15 +316,25 @@ export function archivePage(payload) {
 	candidates.sort((a, b) => b.score - a.score || b.rows.length - a.rows.length);
 	const best = candidates[0];
 	if (!best) {
-		return { rows: [], offset: 0, totalSize: 0 };
+		return { rows: [], offset: 0, totalSize: 0, firstQualifierId: undefined };
 	}
 	return {
 		rows: best.rows,
 		offset: Number(best.parent.offset ?? 0),
 		totalSize: Number(
 			best.parent.totalSize ?? best.parent.total ?? best.rows.length
-		)
+		),
+		// Only on the tournaments of a BIC event (see stages.js).
+		firstQualifierId: best.parent.firstTournamentIdFromQualif
 	};
+}
+
+// The state of a BIC event, such as QUALIFIERS or FINALS.
+export function bicStatus(payload) {
+	const status = payload?.data?.status;
+	return typeof status === "string" && status !== ""
+		? status.toUpperCase()
+		: undefined;
 }
 
 export function resultDealTournament(payload) {

@@ -3,6 +3,7 @@ import { FAMILIES } from "./progress.js";
 import {
 	ApiError,
 	archivePage,
+	bicStatus,
 	dealSummary,
 	ENDPOINTS,
 	findPlayerId,
@@ -12,6 +13,7 @@ import {
 	resultDealTournament,
 	tournamentIdOf
 } from "./protocol.js";
+import { stagesOf } from "./stages.js";
 
 const familyDirectories = {
 	BP_CIRCUIT: "bp-circuit",
@@ -55,7 +57,7 @@ export function describeShape(value, depth = 0) {
 		.join(",")}}`;
 }
 
-async function collectPages(post, endpoint, initialBody, shapes) {
+async function collectPages(post, endpoint, initialBody, shapes, onFirstPage) {
 	const rows = [];
 	let offset = Number(initialBody.offset ?? 0);
 	let expected;
@@ -66,6 +68,7 @@ async function collectPages(post, endpoint, initialBody, shapes) {
 		}
 		const page = archivePage(payload);
 		if (expected === undefined) {
+			onFirstPage?.(page);
 			expected = page.totalSize;
 		}
 		if (page.rows.length === 0) {
@@ -246,26 +249,50 @@ async function tryKnockout(post, row, options) {
 	}
 }
 
+// Without it the stages may be unknown, but the results are still exported.
+async function readBicStatus(post, row) {
+	try {
+		return bicStatus(
+			await post(ENDPOINTS.bicSummary, {
+				tournamentId: sourceTournamentId(row)
+			})
+		);
+	} catch (error) {
+		if (isFatal(error)) {
+			throw error;
+		}
+		return undefined;
+	}
+}
+
 async function collectBicChildren(post, row, options, federalError) {
+	let firstQualifierId;
 	const children = await collectPages(
 		post,
 		ENDPOINTS.tournamentArchives,
 		archiveRequestBody(options.templates, 32, {
 			tournamentId: sourceTournamentId(row)
-		})
+		}),
+		undefined,
+		(page) => {
+			firstQualifierId = page.firstQualifierId;
+		}
 	);
 	if (children.length === 0) {
 		throw new Error(`Results unavailable: ${federalError.message}`);
 	}
+	const stages = stagesOf(children, {
+		firstQualifierId,
+		status: await readBicStatus(post, row)
+	});
 	const captures = [];
-	for (const child of children) {
-		captures.push(
-			await standardCapture(post, child, 32, {
-				...options,
-				fetchSeed: true,
-				parentEvent: row
-			})
-		);
+	for (const [index, child] of children.entries()) {
+		const capture = await standardCapture(post, child, 32, {
+			...options,
+			fetchSeed: true,
+			parentEvent: row
+		});
+		captures.push({ ...capture, stage: stages[index] });
 	}
 	return captures;
 }

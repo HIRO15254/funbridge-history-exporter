@@ -328,6 +328,7 @@ function bpCircuitTags(capture, archive) {
 		...(capture.parentEvent
 			? { FunbridgeParentEventId: archiveId(capture.parentEvent) ?? "?" }
 			: {}),
+		...(capture.stage ? { FunbridgeStage: capture.stage } : {}),
 		...(capture.kind === "KNOCKOUT"
 			? {
 					FunbridgeKnockoutRounds: capture.matches
@@ -434,8 +435,13 @@ function tournamentContext(family, capture, capturedAt) {
 					? "IN_PROGRESS"
 					: "COMPLETED",
 			// Funbridge's own state, unlike FunbridgeCompletion, which also counts
-			// boards left unplayed. Opal re-reads a tournament until it is TRUE.
-			FunbridgeTournamentFinished: isFinished(archive) ? "TRUE" : "FALSE",
+			// boards left unplayed. Opal re-reads a tournament until it is TRUE, and
+			// a part of a BIC event stands for the event there: the parts still to
+			// come would never be read if one finished part were enough.
+			FunbridgeTournamentFinished:
+				isFinished(archive) && isFinished(capture.parentEvent)
+					? "TRUE"
+					: "FALSE",
 			FunbridgeBoardCount: String(boardCount),
 			FunbridgePlayedBoardCount: String(playedBoardCount),
 			FunbridgeTournamentScore:

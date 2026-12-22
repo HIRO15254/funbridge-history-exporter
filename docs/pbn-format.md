@@ -69,7 +69,7 @@ Information that does not fit the standard PBN tags goes into supplemental tags 
 | `FunbridgePlayerId` | Your numeric Funbridge ID |
 | `FunbridgePlayedAt` | Play date and time in ISO 8601 (keeps the time the `Date` tag drops) |
 | `FunbridgeCompletion` | `COMPLETED` / `IN_PROGRESS` (also `IN_PROGRESS` when boards were left unplayed) |
-| `FunbridgeTournamentFinished` | `TRUE` once Funbridge has finished the tournament, `FALSE` while it is running; unplayed boards do not count |
+| `FunbridgeTournamentFinished` | `TRUE` once Funbridge has finished the tournament, `FALSE` while it is running; unplayed boards do not count. For a tournament of a BIC event, `TRUE` only once the whole event has finished |
 | `FunbridgeBoardCount` | Number of boards in the tournament, as reported by Funbridge |
 | `FunbridgePlayedBoardCount` | Number of played boards actually fetched |
 | `FunbridgeTournamentScore` | Your tournament score |
@@ -84,7 +84,7 @@ The tags from `FunbridgeTournamentId` through `FunbridgeParticipantCount` are al
 
 Family-specific tags:
 
-- BP Circuit: `FunbridgeLevel`, `FunbridgeKind` (`FEDERAL` / `BIC` / `KNOCKOUT`), `FunbridgeCoefficient`, `FunbridgeMultiplier`, `FunbridgeAwarded` (Bridge Points awarded), `FunbridgeParentEventId`, `FunbridgeKnockoutRounds`
+- BP Circuit: `FunbridgeLevel`, `FunbridgeKind` (`FEDERAL` / `BIC` / `KNOCKOUT`), `FunbridgeCoefficient`, `FunbridgeMultiplier`, `FunbridgeAwarded` (Bridge Points awarded), `FunbridgeParentEventId`, `FunbridgeStage` (`QUALIFIER` / `FINAL`, only for a BIC event with stages; a stage can hold several tournaments), `FunbridgeKnockoutRounds`
 - Series: `FunbridgeLevel`, `FunbridgePeriod`, `FunbridgePeriodStartAt`, `FunbridgePeriodEndAt`, `FunbridgeOutcome`, `FunbridgeLastPlayedAt`
 - Daily: `FunbridgeRegion`, `FunbridgeEndAt`
 
