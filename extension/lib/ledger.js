@@ -31,13 +31,14 @@ function destinationsOf(entry) {
 }
 
 // A tournament counts as saved only for the destinations it reached, so
-// turning Google Drive on later still uploads what was only downloaded.
-export function isSavedTo(ledger, destinations) {
-	return (key) =>
-		Boolean(ledger[key]) &&
-		destinations.every((destination) =>
-			destinationsOf(ledger[key]).includes(destination)
-		);
+// turning Google Drive on later still uploads what was only downloaded, and
+// does nothing else with it.
+export function missingDestinations(ledger, key, destinations) {
+	if (!ledger[key]) {
+		return destinations;
+	}
+	const reached = destinationsOf(ledger[key]);
+	return destinations.filter((destination) => !reached.includes(destination));
 }
 
 export function recordSaved(ledger, key, { destinations, paths, savedAt }) {

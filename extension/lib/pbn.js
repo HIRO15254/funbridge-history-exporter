@@ -439,7 +439,9 @@ function tournamentContext(family, capture, capturedAt) {
 			// a part of a BIC event stands for the event there: the parts still to
 			// come would never be read if one finished part were enough.
 			FunbridgeTournamentFinished:
-				isFinished(archive) && isFinished(capture.parentEvent)
+				isFinished(archive) &&
+				isFinished(capture.parentEvent) &&
+				!capture.running
 					? "TRUE"
 					: "FALSE",
 			FunbridgeBoardCount: String(boardCount),

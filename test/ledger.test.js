@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	clearLedger,
-	isSavedTo,
 	ledgerSize,
 	loadLedger,
+	missingDestinations,
 	recordSaved,
 	saveLedger
 } from "../extension/lib/ledger.js";
@@ -46,10 +46,12 @@ test("counts a tournament as saved only for the destinations it reached", async 
 		savedAt: "2026-11-05T00:00:00.000Z"
 	});
 	ledger["DAILY:0"] = { paths: ["old.pbn"] };
-	assert.equal(isSavedTo(ledger, ["downloads"])("DAILY:1"), true);
-	assert.equal(isSavedTo(ledger, ["downloads"])("DAILY:0"), true);
-	assert.equal(isSavedTo(ledger, ["downloads", "drive"])("DAILY:1"), false);
-	assert.equal(isSavedTo(ledger, ["downloads"])("DAILY:2"), false);
+	const missing = (key, ...destinations) =>
+		missingDestinations(ledger, key, destinations);
+	assert.deepEqual(missing("DAILY:1", "downloads"), []);
+	assert.deepEqual(missing("DAILY:0", "downloads"), []);
+	assert.deepEqual(missing("DAILY:1", "downloads", "drive"), ["drive"]);
+	assert.deepEqual(missing("DAILY:2", "downloads"), ["downloads"]);
 
 	recordSaved(ledger, "DAILY:1", {
 		destinations: ["drive"],
@@ -57,7 +59,7 @@ test("counts a tournament as saved only for the destinations it reached", async 
 		savedAt: "2026-11-05T01:00:00.000Z"
 	});
 	assert.deepEqual(ledger["DAILY:1"].destinations, ["downloads", "drive"]);
-	assert.equal(isSavedTo(ledger, ["downloads", "drive"])("DAILY:1"), true);
+	assert.deepEqual(missing("DAILY:1", "downloads", "drive"), []);
 
 	const area = memoryArea();
 	await saveLedger(area, ledger);

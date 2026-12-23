@@ -289,12 +289,10 @@ export function tournamentIdOf(row) {
 
 // Whether Funbridge has finished the tournament of a history row. One still
 // running can gain boards and results, so it is exported again later.
+// liveTournament says nothing about that: it is the star Funbridge draws next
+// to a tournament, and stays on for good.
 export function isFinished(row) {
-	return (
-		row?.finished !== false &&
-		row?.inProgress !== true &&
-		row?.liveTournament !== true
-	);
+	return row?.finished !== false && row?.inProgress !== true;
 }
 
 export function archivePage(payload) {
@@ -372,11 +370,12 @@ export function dealSummary(payload) {
 	return found;
 }
 
+// The player's matches (matchList) with the dates of the knockout's rounds.
 export function knockoutMatches(payload) {
 	let found;
 	visitObjects(payload, (value) => {
 		if (!found && Array.isArray(value.matchList)) {
-			found = value.matchList;
+			found = value;
 		}
 	});
 	if (!found) {

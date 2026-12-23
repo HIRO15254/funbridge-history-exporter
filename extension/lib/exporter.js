@@ -23,6 +23,10 @@ const familyDirectories = {
 const delay = (milliseconds) =>
 	new Promise((resolve) => setTimeout(resolve, milliseconds));
 const numericIdPattern = /^\d+$/;
+// The kinds of BP Circuit tournament, as history rows name them.
+const CATEGORY = Object.freeze({ BIC: 32, FEDERAL: 20, KNOCKOUT: 45 });
+// The states of a BIC event that still has results to come.
+const runningEvent = new Set(["QUALIFIERS", "DAYOFF", "FINALS"]);
 
 function sourceTournamentId(row) {
 	const value = tournamentIdOf(row);
@@ -158,6 +162,7 @@ async function standardCapture(post, archive, categoryID, options = {}) {
 	const capture = {
 		archive,
 		...(options.parentEvent ? { parentEvent: options.parentEvent } : {}),
+		running: seed?.tournament?.endDate > options.now,
 		seed,
 		boards: [],
 		accountId:
@@ -180,7 +185,11 @@ async function standardCapture(post, archive, categoryID, options = {}) {
 }
 
 async function knockoutCapture(post, archive, options = {}) {
-	const matches = knockoutMatches(
+	const {
+		endDateCurrentRound,
+		matchList: matches,
+		startDateNextRound
+	} = knockoutMatches(
 		await post(ENDPOINTS.knockoutMatches, {
 			tournamentId: sourceTournamentId(archive)
 		})
@@ -194,7 +203,12 @@ async function knockoutCapture(post, archive, options = {}) {
 		matches: [],
 		boards: [],
 		accountId: options.accountId,
-		family: "BP_CIRCUIT"
+		family: "BP_CIRCUIT",
+		running: [
+			endDateCurrentRound,
+			startDateNextRound,
+			...matches.map((match) => match.endDate)
+		].some((date) => date > options.now)
 	};
 	let exportBoardNumber = 0;
 	for (const matchIndex of matches) {
@@ -265,12 +279,12 @@ async function readBicStatus(post, row) {
 	}
 }
 
-async function collectBicChildren(post, row, options, federalError) {
+async function collectBicChildren(post, row, options, reason) {
 	let firstQualifierId;
 	const children = await collectPages(
 		post,
 		ENDPOINTS.tournamentArchives,
-		archiveRequestBody(options.templates, 32, {
+		archiveRequestBody(options.templates, CATEGORY.BIC, {
 			tournamentId: sourceTournamentId(row)
 		}),
 		undefined,
@@ -279,28 +293,39 @@ async function collectBicChildren(post, row, options, federalError) {
 		}
 	);
 	if (children.length === 0) {
-		throw new Error(`Results unavailable: ${federalError.message}`);
+		throw new Error(`Results unavailable: ${reason}`);
 	}
-	const stages = stagesOf(children, {
-		firstQualifierId,
-		status: await readBicStatus(post, row)
-	});
+	const status = await readBicStatus(post, row);
+	const stages = stagesOf(children, { firstQualifierId, status });
 	const captures = [];
 	for (const [index, child] of children.entries()) {
-		const capture = await standardCapture(post, child, 32, {
+		const capture = await standardCapture(post, child, CATEGORY.BIC, {
 			...options,
 			fetchSeed: true,
 			parentEvent: row
 		});
 		captures.push({ ...capture, stage: stages[index] });
 	}
-	return captures;
+	// The parts still to come would never be read if a finished one were enough.
+	const running =
+		runningEvent.has(status) || captures.some((capture) => capture.running);
+	return captures.map((capture) => ({ ...capture, running }));
 }
 
 async function collectBpTournament(post, row, options) {
+	if (row.categoryId === CATEGORY.KNOCKOUT) {
+		return [await knockoutCapture(post, row, options)];
+	}
+	if (row.categoryId === CATEGORY.BIC) {
+		return collectBicChildren(post, row, options, "the event has no parts.");
+	}
+	// Rows that name no kind: try each in turn.
 	try {
 		return [
-			await standardCapture(post, row, 20, { ...options, fetchSeed: true })
+			await standardCapture(post, row, CATEGORY.FEDERAL, {
+				...options,
+				fetchSeed: true
+			})
 		];
 	} catch (federalError) {
 		if (isFatal(federalError)) {
@@ -308,7 +333,7 @@ async function collectBpTournament(post, row, options) {
 		}
 		return (
 			(await tryKnockout(post, row, options)) ??
-			(await collectBicChildren(post, row, options, federalError))
+			(await collectBicChildren(post, row, options, federalError.message))
 		);
 	}
 }
@@ -508,13 +533,14 @@ async function exportEntry(entry, context) {
 	const { emit, post, templates } = context;
 	const captures = await captureOne(post, entry.family, entry.row, {
 		family: entry.family,
+		now: context.now,
 		onBoard: (board, boards) => emit({ type: "board", board, boards }),
 		templates
 	});
 	const accountId = context.accounts.resolve(captures);
 	const files = buildFiles(entry, captures, accountId, context);
 	const saved = await saveOrStop(context.saveTournament, {
-		complete: entry.complete,
+		complete: entry.complete && !captures.some((capture) => capture.running),
 		family: entry.family,
 		files,
 		key: entry.key
@@ -601,11 +627,13 @@ export async function runExport({
 			found: countByFamily(entries),
 			toFetch: todo.length
 		});
+		const startedAt = now();
 		const outcome = await exportEntries(todo, {
 			accounts: new AccountResolver({ accountId, emit, knownAccountId }),
-			capturedAt: new Date(now()).toISOString(),
+			capturedAt: new Date(startedAt).toISOString(),
 			emit,
 			generator,
+			now: startedAt,
 			post: guardedPost,
 			saveTournament,
 			shouldStop,

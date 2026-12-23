@@ -325,6 +325,98 @@ test("skips finished tournaments that were already saved, but not running ones",
 	assert.equal(saved[0].complete, false);
 });
 
+// A BP Circuit history of one row, answered by the results of the fixture.
+function bpApi(row, seedTournament = {}) {
+	const answers = {
+		[ENDPOINTS.bpHistory]: { bridgePointsTournaments: [row], totalSize: 1 },
+		[ENDPOINTS.tournamentArchives]: { rows: [], totalSize: 0 },
+		[ENDPOINTS.resultTournament]: {
+			resultDealTournament: {
+				...capture.seed,
+				tournament: { ...tournament, ...seedTournament }
+			}
+		}
+	};
+	return (endpoint, body) =>
+		answers[endpoint]
+			? { data: answers[endpoint] }
+			: stubApi().post(endpoint, body);
+}
+
+// The row of a tournament of the day before, as Funbridge answers it.
+const bpRow = {
+	categoryId: 20,
+	coefficient: "BP100",
+	id: null,
+	inProgress: false,
+	liveTournament: true,
+	startDate: 1_797_894_000_000,
+	title: "Express",
+	tournamentId: "6b207f8880b47c3b46ae69ef"
+};
+const endDate = 1_797_980_400_000;
+
+test("does not take the star of a tournament for one still running", async () => {
+	const { events, result, saved } = await exportWith(bpApi(bpRow), {
+		isAlreadyExported: () => true
+	});
+	assert.equal(result.already, 1);
+	assert.equal(saved.length, 0);
+	assert.equal(events.find((event) => event.type === "plan").toFetch, 0);
+});
+
+test("counts a BP tournament as complete only after its end date", async () => {
+	for (const [now, complete] of [
+		[endDate - 1, false],
+		[endDate + 1, true]
+	]) {
+		const { saved } = await exportWith(bpApi(bpRow, { endDate }), {
+			now: () => now
+		});
+		assert.equal(saved.length, 1);
+		assert.equal(saved[0].complete, complete);
+		assert.match(
+			saved[0].files[0].text,
+			complete
+				? /^\[FunbridgeTournamentFinished "TRUE"\]$/m
+				: /^\[FunbridgeTournamentFinished "FALSE"\]$/m
+		);
+	}
+});
+
+test("asks for a knockout's matches at once, and waits for its next round", async () => {
+	const match = { endDate: 1000, id: 7, roundNumber: 1, status: "FINISHED" };
+	for (const [startDateNextRound, complete] of [
+		[3000, false],
+		[null, true]
+	]) {
+		const calls = [];
+		const api = bpApi({ ...bpRow, categoryId: 45, tournamentId: "32157" });
+		const { saved } = await exportWith(
+			(endpoint, body) => {
+				calls.push(endpoint);
+				if (endpoint === ENDPOINTS.knockoutMatches) {
+					return {
+						data: {
+							endDateCurrentRound: 1000,
+							matchList: [match],
+							startDateNextRound
+						}
+					};
+				}
+				if (endpoint === ENDPOINTS.knockoutMatch) {
+					return { data: { dealList: [{ dealIDstr: "7001" }], match } };
+				}
+				return api(endpoint, body);
+			},
+			{ now: () => 2000 }
+		);
+		assert.equal(calls.includes(ENDPOINTS.resultTournament), false);
+		assert.equal(saved.length, 1);
+		assert.equal(saved[0].complete, complete);
+	}
+});
+
 function twoDailyTournaments(failOn) {
 	let summaries = 0;
 	return (endpoint, body) => {

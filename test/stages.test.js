@@ -158,15 +158,36 @@ test("exports an event whose status cannot be read, but not without a sign-in", 
 });
 
 test("leaves a finished part unfinished while its event is running", async () => {
-	const summary = () => ({ data: { status: "QUALIFIERS" } });
-	const running = await exportEvent(
-		bicApi({ row: { ...event, finished: false }, summary }).post
-	);
-	const over = await exportEvent(bicApi({ summary }).post);
-	for (const text of running) {
-		assert.match(text, /^\[FunbridgeTournamentFinished "FALSE"\]$/m);
+	const answer = (status) => () => ({ data: { status } });
+	const running = [
+		{ row: { ...event, inProgress: true }, summary: answer("CLOSED") },
+		{ summary: answer("QUALIFIERS") },
+		{ summary: answer("DAYOFF") },
+		{ summary: answer("FINALS") }
+	];
+	for (const api of running) {
+		const texts = await exportEvent(bicApi(api).post);
+		assert.equal(texts.length, 2);
+		for (const text of texts) {
+			assert.match(text, /^\[FunbridgeTournamentFinished "FALSE"\]$/m);
+		}
 	}
+	const over = await exportEvent(bicApi({ summary: answer("CLOSED") }).post);
 	for (const text of over) {
 		assert.match(text, /^\[FunbridgeTournamentFinished "TRUE"\]$/m);
 	}
+});
+
+test("asks for the parts of an event at once when its row names the kind", async () => {
+	const { calls, post } = bicApi({
+		row: { ...event, categoryId: 32 },
+		summary: () => ({ data: { status: "CLOSED" } })
+	});
+	assert.equal((await exportEvent(post)).length, 2);
+	assert.deepEqual(
+		calls
+			.filter(({ endpoint }) => endpoint === ENDPOINTS.resultTournament)
+			.map(({ body }) => body.categoryID),
+		[32, 32]
+	);
 });

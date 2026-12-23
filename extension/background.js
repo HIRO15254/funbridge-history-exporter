@@ -8,8 +8,8 @@ import {
 import { runExport } from "./lib/exporter.js";
 import { hintKey } from "./lib/hints.js";
 import {
-	isSavedTo,
 	loadLedger,
+	missingDestinations,
 	recordSaved,
 	saveLedger
 } from "./lib/ledger.js";
@@ -539,14 +539,14 @@ async function saveTournament(
 			});
 			apply({ id, type: "last-download" });
 		}
-		if (drive) {
+		if (destinations.includes("drive")) {
 			driveResults.push(
 				await drive.save(file.path, file.text, {
 					replace: !tournament.complete
 				})
 			);
 		}
-		if (opal) {
+		if (destinations.includes("opal")) {
 			await opal.save(file.text);
 		}
 	}
@@ -560,8 +560,10 @@ async function saveTournament(
 		await saveLedger(chromeApi.storage.local, ledger);
 	}
 	return {
-		drive: drive ? driveOutcome(driveResults) : undefined,
-		opal: opal ? "sent" : undefined
+		drive: destinations.includes("drive")
+			? driveOutcome(driveResults)
+			: undefined,
+		opal: destinations.includes("opal") ? "sent" : undefined
 	};
 }
 
@@ -595,16 +597,26 @@ async function exportFrom(tabId, settings, { destinations, mode }) {
 		if (destinations.includes("downloads")) {
 			chromeApi.downloads.setUiOptions?.({ enabled: false }).catch(() => {});
 		}
+		const missing = (key) =>
+			inOpal
+				? destinations.filter(() => !inOpal.has(key))
+				: missingDestinations(ledger, key, destinations);
 		await runExport({
 			accountId: settings.accountId,
 			generator: generatorLabel(),
-			isAlreadyExported: inOpal
-				? (key) => inOpal.has(key)
-				: isSavedTo(ledger, destinations),
+			isAlreadyExported: (key) => missing(key).length === 0,
 			onEvent: apply,
 			post: createPoster(tabId),
 			saveTournament: (tournament) =>
-				saveTournament(tournament, { destinations, drive, ledger, opal }),
+				saveTournament(tournament, {
+					// Every copy of a tournament still running is out of date.
+					destinations: tournament.complete
+						? missing(tournament.key)
+						: destinations,
+					drive,
+					ledger,
+					opal
+				}),
 			shouldStop: () => stopRequested,
 			templates: session.templates
 		});
