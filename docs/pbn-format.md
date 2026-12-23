@@ -131,7 +131,7 @@ If the player sum does not match the participant count, the difference is not co
 
 ### Knockout
 
-The tournament result API for KO does not return the usual rank fields, so the comparison with the opponent is recorded instead.
+The tournament result API for KO does not return the usual rank fields, so the comparison with the opponent is recorded instead. The auction, play, declarer and result are written as for any other board.
 
 | Tag | Content |
 | --- | --- |

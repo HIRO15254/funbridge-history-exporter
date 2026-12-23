@@ -596,31 +596,23 @@ function resolveDealId(boardNumber, capture, summary) {
 	);
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a board is classified from several independent incomplete-response states.
-function standardGame(entry, capture, context) {
-	const { boardNumber, groups, summary } = entry;
-	const deal = summary.deal;
-	const dealId = resolveDealId(boardNumber, capture, summary);
-	if (!dealId) {
-		throw new Error(`Board ${boardNumber} has no sourceDealId.`);
+function boardStatus(deal, parsedContract, hasDeclarer) {
+	if (deal.contract === "PA") {
+		return "PASSED_OUT";
 	}
-	const hero = heroFor(boardNumber, summary, capture.seed, dealId);
-	if (!hero) {
-		throw new Error(`Board ${boardNumber} has no result for the player.`);
+	if (!parsedContract) {
+		return "NO_CONTRACT_OR_PLAY";
 	}
+	return deal.playList && hasDeclarer ? "PLAYED" : "NO_PLAY";
+}
+
+// What the response says about the deal itself: the same for every kind of
+// tournament.
+function dealGame(deal) {
 	const parsedPlay = normalizePlay(deal.playList);
 	const parsedContract = contract(deal.contract);
 	const passedOut = deal.contract === "PA";
 	const hasDeclarer = seatOrder.includes(deal.declarer);
-	const comparison = comparisonTags(hero, groups, context.scoreType);
-	let status = "PLAYED";
-	if (passedOut) {
-		status = "PASSED_OUT";
-	} else if (!parsedContract) {
-		status = "NO_CONTRACT_OR_PLAY";
-	} else if (!(deal.playList && hasDeclarer)) {
-		status = "NO_PLAY";
-	}
 	const tricks =
 		parsedContract && Number.isInteger(deal.nbTricks)
 			? String(deal.nbTricks)
@@ -631,30 +623,49 @@ function standardGame(entry, capture, context) {
 		incompleteAuction: false,
 		play: parsedPlay.actions,
 		tags: {
-			...context.shared,
-			Board: String(boardNumber),
 			Dealer: deal.dealer,
 			Vulnerable: vulnerabilities[deal.vulnerability] ?? "?",
 			Deal: dealTag(deal.dealer, normalizeHands(deal.playerHands)),
 			Declarer: passedOut ? "" : hasDeclarer ? deal.declarer : "?",
 			Contract: passedOut ? "Pass" : (parsedContract ?? "?"),
 			Result: passedOut ? "0" : tricks,
-			FunbridgeBoardStatus: status,
+			FunbridgeBoardStatus: boardStatus(deal, parsedContract, hasDeclarer),
 			FunbridgeHeroSeat: heroSeat,
-			FunbridgeSourceDealId: dealId,
-			...(sourceId(summary.gameID)
-				? { FunbridgeSourceGameId: sourceId(summary.gameID) }
-				: {}),
 			...(parsedPlay.claimMarker
 				? { FunbridgeClaimMarker: parsedPlay.claimMarker }
-				: {}),
-			...comparison
+				: {})
 		}
 	};
 }
 
-// Knockout summaries expose the head-to-head result instead of a field, and the
-// deal responses carry no play, so those boards keep only auction and match tags.
+function standardGame(entry, capture, context) {
+	const { boardNumber, groups, summary } = entry;
+	const dealId = resolveDealId(boardNumber, capture, summary);
+	if (!dealId) {
+		throw new Error(`Board ${boardNumber} has no sourceDealId.`);
+	}
+	const hero = heroFor(boardNumber, summary, capture.seed, dealId);
+	if (!hero) {
+		throw new Error(`Board ${boardNumber} has no result for the player.`);
+	}
+	const game = dealGame(summary.deal);
+	return {
+		...game,
+		tags: {
+			...context.shared,
+			...game.tags,
+			Board: String(boardNumber),
+			FunbridgeSourceDealId: dealId,
+			...(sourceId(summary.gameID)
+				? { FunbridgeSourceGameId: sourceId(summary.gameID) }
+				: {}),
+			...comparisonTags(hero, groups, context.scoreType)
+		}
+	};
+}
+
+// Knockout summaries expose the head-to-head result instead of a field, so
+// those boards carry match tags in place of the comparison tags.
 function knockoutGame(entry, capture, context) {
 	const matchEntry = capture.matches.find(
 		({ match }) => String(match.id) === String(entry.matchId)
@@ -667,25 +678,19 @@ function knockoutGame(entry, capture, context) {
 			`KO board ${entry.roundNumber}:${entry.boardNumber} has no match result.`
 		);
 	}
-	const deal = entry.summary.deal;
-	const passedOut = deal.contract === "PA";
 	const opponentContract = contract(dealEntry.contractPlayer2);
+	const { lead } =
+		summaryRows(entry.summary).find(
+			(row) => sourceId(row.dealIDstr) === String(dealEntry.dealIDstr)
+		) ?? {};
+	const game = dealGame(entry.summary.deal);
 	return {
-		auction: normalizeAuction(deal.bidList),
-		dealer: deal.dealer,
-		incompleteAuction: false,
-		play: [],
+		...game,
 		tags: {
 			...context.shared,
+			...game.tags,
 			Board: String(entry.exportBoardNumber),
-			Dealer: deal.dealer,
-			Vulnerable: vulnerabilities[deal.vulnerability] ?? "?",
-			Deal: dealTag(deal.dealer, normalizeHands(deal.playerHands)),
-			Declarer: passedOut ? "" : "?",
-			Contract: passedOut ? "Pass" : (contract(deal.contract) ?? "?"),
-			Result: passedOut ? "0" : "?",
-			FunbridgeBoardStatus: passedOut ? "PASSED_OUT" : "NO_CONTRACT_OR_PLAY",
-			FunbridgeHeroSeat: heroSeat,
+			...(lead ? { FunbridgeLead: card(lead) } : {}),
 			FunbridgeMatchBoardNumber: String(entry.boardNumber),
 			FunbridgeRoundNumber: String(entry.roundNumber),
 			FunbridgeSourceDealId: String(dealEntry.dealIDstr),
